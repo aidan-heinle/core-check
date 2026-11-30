@@ -5,11 +5,10 @@
 #include <wrl/client.h>
 
 namespace {
-std::wstring readCpuName() {
-    constexpr auto processorKey = L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0";
+std::wstring readRegistryString(const wchar_t* key, const wchar_t* value) {
     wchar_t buffer[256]{};
     DWORD size = sizeof(buffer);
-    const auto status = RegGetValueW(HKEY_LOCAL_MACHINE, processorKey, L"ProcessorNameString",
+    const auto status = RegGetValueW(HKEY_LOCAL_MACHINE, key, value,
                                      RRF_RT_REG_SZ, nullptr, buffer, &size);
     if (status != ERROR_SUCCESS) {
         return {};
@@ -20,6 +19,16 @@ std::wstring readCpuName() {
         name.pop_back();
     }
     return name;
+}
+
+std::wstring readCpuName() {
+    constexpr auto processorKey = L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0";
+    return readRegistryString(processorKey, L"ProcessorNameString");
+}
+
+std::wstring readMotherboardName() {
+    constexpr auto biosKey = L"HARDWARE\\DESCRIPTION\\System\\BIOS";
+    return readRegistryString(biosKey, L"BaseBoardProduct");
 }
 
 std::uint64_t readRamBytes() {
@@ -59,5 +68,6 @@ HardwareInfo HardwareScanner::scan() const {
     hardware.cpuName = readCpuName();
     hardware.gpuNames = readGpuNames();
     hardware.totalRamBytes = readRamBytes();
+    hardware.motherboardName = readMotherboardName();
     return hardware;
 }

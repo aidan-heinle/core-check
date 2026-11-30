@@ -18,6 +18,9 @@ void printHardware(const HardwareInfo& hardware) {
     } else {
         std::wcout << L"RAM: " << hardware.totalRamBytes / bytesPerGiB << L" GiB\n";
     }
+
+    const auto& motherboard = hardware.motherboardName;
+    std::wcout << L"Motherboard: " << (motherboard.empty() ? L"Unknown" : motherboard) << L'\n';
 }
 
 int main() {
