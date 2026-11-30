@@ -1,4 +1,5 @@
 #include "HardwareScanner.h"
+#include "HardwareWriter.h"
 
 #include <iostream>
 
@@ -27,4 +28,11 @@ int main() {
     HardwareScanner scanner;
     const HardwareInfo hardware = scanner.scan();
     printHardware(hardware);
+    try {
+        const auto path = writeHardwareReport(hardware);
+        std::wcout << L"Saved to " << path.wstring() << L'\n';
+    } catch (const std::exception& error) {
+        std::cerr << "Could not save hardware report: " << error.what() << '\n';
+        return 1;
+    }
 }
