@@ -32,20 +32,70 @@ std::string jsonString(const std::wstring& value) {
     return result.str();
 }
 
-void writeJson(std::ostream& out, const HardwareInfo& hardware) {
-    out << "{\n  \"cpu_name\": " << jsonString(hardware.cpuName)
-        << ",\n  \"gpu_names\": [";
-    for (std::size_t index = 0; index < hardware.gpuNames.size(); ++index) {
-        if (index > 0) out << ", ";
-        out << jsonString(hardware.gpuNames[index]);
+std::string numberOrNull(std::uint64_t value) {
+    return value ? std::to_string(value) : "null";
+}
+
+void writeMonitors(std::ostream& out, const std::optional<std::vector<HardwareInfo::Monitor>>& monitors) {
+    if (!monitors) {
+        out << "null";
+        return;
     }
-    out << "],\n  \"total_ram_bytes\": ";
-    if (hardware.totalRamBytes > 0) {
-        out << hardware.totalRamBytes;
+    out << '[';
+    for (std::size_t i = 0; i < monitors->size(); ++i) {
+        const auto& monitor = (*monitors)[i];
+        if (i) out << ',';
+        out << "\n    {\"name\": " << jsonString(monitor.name)
+            << ", \"connection\": " << jsonString(monitor.connection)
+            << ", \"width\": " << numberOrNull(monitor.width)
+            << ", \"height\": " << numberOrNull(monitor.height)
+            << ", \"refresh_hz\": ";
+        if (monitor.refreshHz) out << monitor.refreshHz;
+        else out << "null";
+        out << ", \"available_refresh_rates_hz\": [";
+        for (std::size_t j = 0; j < monitor.availableRates.size(); ++j) {
+            if (j) out << ", ";
+            out << monitor.availableRates[j];
+        }
+        out << "]}";
+    }
+    out << ']';
+}
+
+void writeJson(std::ostream& out, const HardwareInfo& hardware) {
+    out << "{\n  \"cpu\": {\n    \"name\": " << jsonString(hardware.cpuName)
+        << ",\n    \"clock_mhz\": ";
+    if (hardware.cpuClockMHz > 0) {
+        out << hardware.cpuClockMHz;
     } else {
         out << "null";
     }
-    out << ",\n  \"motherboard_name\": " << jsonString(hardware.motherboardName) << "\n}\n";
+    out << "\n  },\n  \"gpus\": [";
+    for (std::size_t index = 0; index < hardware.gpus.size(); ++index) {
+        if (index > 0) out << ", ";
+        const auto& gpu = hardware.gpus[index];
+        out << "{\"name\": " << jsonString(gpu.name)
+            << ", \"dedicated_vram_bytes\": " << gpu.dedicatedVramBytes << "}";
+    }
+    out << "],\n  \"ram\": {\n    \"total_bytes\": " << numberOrNull(hardware.totalRamBytes)
+        << ",\n    \"modules\": [";
+    for (std::size_t index = 0; index < hardware.ramModules.size(); ++index) {
+        const auto& module = hardware.ramModules[index];
+        if (index > 0) out << ',';
+        out << "\n      {\"slot\": " << jsonString(module.slot)
+            << ", \"manufacturer\": " << jsonString(module.manufacturer)
+            << ", \"part_number\": " << jsonString(module.partNumber)
+            << ", \"type\": " << jsonString(module.memoryType)
+            << ", \"capacity_bytes\": " << numberOrNull(module.capacityBytes)
+            << ", \"configured_speed_mt_s\": " << numberOrNull(module.configuredSpeedMTs) << "}";
+    }
+    const auto& board = hardware.motherboard;
+    out << "\n    ]\n  },\n  \"motherboard\": {\n    \"name\": " << jsonString(board.name)
+        << ",\n    \"manufacturer\": " << jsonString(board.manufacturer)
+        << ",\n    \"revision\": " << jsonString(board.revision)
+        << ",\n    \"bios_version\": " << jsonString(board.biosVersion) << "\n  },\n  \"monitors\": ";
+    writeMonitors(out, hardware.monitors);
+    out << "\n}\n";
 }
 
 std::string localTimestamp() {
