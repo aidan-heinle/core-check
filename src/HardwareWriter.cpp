@@ -62,6 +62,30 @@ void writeMonitors(std::ostream& out, const std::optional<std::vector<HardwareIn
     out << ']';
 }
 
+void writeDisks(std::ostream& out, const std::optional<std::vector<DiskInfo>>& disks) {
+    if (!disks) {
+        out << "null";
+        return;
+    }
+    out << '[';
+    for (std::size_t i = 0; i < disks->size(); ++i) {
+        const auto& disk = (*disks)[i];
+        if (i) out << ',';
+        out << "\n    {\"name\": " << jsonString(disk.name)
+            << ", \"disk_number\": " << (disk.number ? std::to_string(*disk.number) : "null")
+            << ", \"type\": " << jsonString(disk.type)
+            << ", \"bus\": " << jsonString(disk.bus)
+            << ", \"capacity_bytes\": " << numberOrNull(disk.capacityBytes)
+            << ", \"spindle_rpm\": " << numberOrNull(disk.rpm.value_or(0))
+            << ", \"incurs_seek_penalty\": ";
+        if (disk.incursSeekPenalty) out << (*disk.incursSeekPenalty ? "true" : "false");
+        else out << "null";
+        out << ", \"read_bytes_per_second\": " << (disk.readBytesPerSecond ? std::to_string(*disk.readBytesPerSecond) : "null")
+            << ", \"write_bytes_per_second\": " << (disk.writeBytesPerSecond ? std::to_string(*disk.writeBytesPerSecond) : "null") << '}';
+    }
+    out << ']';
+}
+
 void writeJson(std::ostream& out, const HardwareInfo& hardware) {
     out << "{\n  \"cpu\": {\n    \"name\": " << jsonString(hardware.cpuName)
         << ",\n    \"clock_mhz\": ";
@@ -95,6 +119,8 @@ void writeJson(std::ostream& out, const HardwareInfo& hardware) {
         << ",\n    \"revision\": " << jsonString(board.revision)
         << ",\n    \"bios_version\": " << jsonString(board.biosVersion) << "\n  },\n  \"monitors\": ";
     writeMonitors(out, hardware.monitors);
+    out << ",\n  \"disks\": ";
+    writeDisks(out, hardware.disks);
     out << "\n}\n";
 }
 

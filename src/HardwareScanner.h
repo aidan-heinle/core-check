@@ -1,4 +1,5 @@
 #pragma once
+#include "DiskScanner.h"
 
 #include <cstdint>
 #include <optional>
@@ -34,6 +35,7 @@ struct HardwareInfo {
     std::uint64_t totalRamBytes = 0;
     std::vector<RamModule> ramModules;
     Motherboard motherboard;
+    std::optional<std::vector<DiskInfo>> disks;
     std::optional<std::vector<Monitor>> monitors;
 };
 

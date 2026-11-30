@@ -43,6 +43,24 @@ void printHardware(const HardwareInfo& hardware) {
     if (!board.revision.empty()) std::wcout << L"  Revision: " << board.revision << L'\n';
     if (!board.biosVersion.empty()) std::wcout << L"  BIOS version: " << board.biosVersion << L'\n';
 
+    if (!hardware.disks) {
+        std::wcout << L"Active disks: Details unavailable\n";
+    } else {
+        std::wcout << L"Active disks: " << hardware.disks->size() << L'\n';
+        for (const auto& disk : *hardware.disks) {
+            std::wcout << L"  " << (disk.name.empty() ? L"Unknown disk" : disk.name);
+            if (disk.number) std::wcout << L" (Disk " << *disk.number << L")";
+            if (disk.capacityBytes) std::wcout << L"  " << disk.capacityBytes / bytesPerGiB << L" GiB";
+            if (!disk.type.empty()) std::wcout << L"  " << disk.type;
+            if (!disk.bus.empty()) std::wcout << L"  " << disk.bus;
+            if (disk.rpm) std::wcout << L"  " << *disk.rpm << L" RPM";
+            std::wcout << L'\n';
+            if (disk.incursSeekPenalty) std::wcout << L"    Seek penalty: " << (*disk.incursSeekPenalty ? L"Yes" : L"No") << L'\n';
+            if (disk.readBytesPerSecond) std::wcout << L"    Current read: " << *disk.readBytesPerSecond / 1e6 << L" MB/s\n";
+            if (disk.writeBytesPerSecond) std::wcout << L"    Current write: " << *disk.writeBytesPerSecond / 1e6 << L" MB/s\n";
+        }
+    }
+
     if (!hardware.monitors) {
         std::wcout << L"Active monitors: Details unavailable\n";
         return;

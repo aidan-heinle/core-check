@@ -89,5 +89,6 @@ HardwareInfo HardwareScanner::scan() const {
     hardware.ramModules = readRamModules();
     hardware.motherboard = readMotherboard();
     hardware.monitors = readActiveMonitors();
+    hardware.disks = readActiveDisks();
     return hardware;
 }
