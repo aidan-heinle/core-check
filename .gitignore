@@ -69,4 +69,5 @@ Testing/
 .cache/
 
 # output files (JSON)
-output/
+scan-output/
+temp-output-for-hardware/

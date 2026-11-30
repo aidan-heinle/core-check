@@ -1,5 +1,5 @@
-#include "HardwareScanner.h"
-#include "HardwareWriter.h"
+#include "scanning/HardwareScanner.h"
+#include "scanning/HardwareWriter.h"
 
 #include <iostream>
 

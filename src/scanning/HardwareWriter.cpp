@@ -136,7 +136,7 @@ std::string localTimestamp() {
 }
 
 fs::path writeHardwareReport(const HardwareInfo& hardware) {
-    const fs::path directory = "output";
+    const fs::path directory = "scan-output";
     fs::create_directories(directory);
     const auto stamp = localTimestamp();
     wchar_t temporary[MAX_PATH];
