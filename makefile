@@ -15,3 +15,9 @@ $(TARGET): $(SOURCE) $(HEADERS) makefile
 
 run: $(TARGET)
 	.\$(TARGET)
+
+.PHONY: ui
+ui: core-check-ui.exe
+
+core-check-ui.exe: src/UI/main.cpp $(wildcard src/scanning/*.cpp) $(HEADERS) makefile
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -mwindows $(filter %.cpp,$^) -o $@ $(LDLIBS) -lgdi32
