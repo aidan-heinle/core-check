@@ -1,5 +1,5 @@
 #include "HardwareWriter.h"
-#include "HardwareScanner.h"
+#include "HardwareInfo.h"
 
 #include <windows.h>
 

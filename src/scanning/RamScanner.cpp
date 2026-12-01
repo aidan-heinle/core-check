@@ -104,3 +104,11 @@ std::vector<HardwareInfo::RamModule> readRamModules() {
     }
     return modules;
 }
+
+std::uint64_t readRamBytes() {
+    ULONGLONG installedKiB = 0;
+    if (!GetPhysicallyInstalledSystemMemory(&installedKiB)) {
+        return 0;
+    }
+    return installedKiB * 1024;
+}
