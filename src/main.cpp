@@ -81,8 +81,7 @@ void printHardware(const HardwareInfo& hardware) {
 }
 
 int main() {
-    HardwareScanner scanner;
-    const HardwareInfo hardware = scanner.scan();
+    const HardwareInfo hardware = scanHardware();
     printHardware(hardware);
     try {
         const auto path = writeHardwareReport(hardware);

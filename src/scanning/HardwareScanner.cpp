@@ -6,7 +6,7 @@
 #include "MonitorScanner.h"
 #include "RamScanner.h"
 
-HardwareInfo HardwareScanner::scan() const {
+HardwareInfo scanHardware() {
     HardwareInfo hardware;
     hardware.cpuName = readCpuName();
     hardware.cpuClockMHz = readCpuClockMHz();

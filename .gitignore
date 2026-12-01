@@ -70,3 +70,5 @@ Testing/
 
 # output files (JSON)
 scan-output/
+extra.txt
+

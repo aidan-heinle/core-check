@@ -2,7 +2,4 @@
 
 #include "HardwareInfo.h"
 
-class HardwareScanner {
-public:
-    HardwareInfo scan() const;
-};
+HardwareInfo scanHardware();
